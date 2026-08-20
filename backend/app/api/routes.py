@@ -1,8 +1,10 @@
-from fastapi import APIRouter, File, UploadFile
+from uuid import UUID
 
-from app.schemas.chat import ChatRequest, ChatResponse
-from app.schemas.document import DocumentUploadResponse
-from app.services.pdf_service import extract_pdf_text
+from fastapi import APIRouter, File, HTTPException, UploadFile
+
+from app.schemas.chat import AnswerResponse, QuestionRequest
+from app.schemas.document import DocumentStatus, DocumentUploadResponse
+from app.services.document_registry import document_registry
 from app.services.rag_service import answer_question
 
 router = APIRouter()
@@ -15,15 +17,23 @@ def health_check() -> dict[str, str]:
 
 @router.post("/documents", response_model=DocumentUploadResponse)
 async def upload_document(file: UploadFile = File(...)) -> DocumentUploadResponse:
-    text = await extract_pdf_text(file)
+    document = document_registry.create(file.filename or "document.pdf")
     return DocumentUploadResponse(
-        filename=file.filename or "document.pdf",
-        characters=len(text),
-        message="PDF recebido e texto extraido. Indexacao RAG ainda sera implementada.",
+        document=document,
+        message="Documento registrado. Processamento RAG ainda sera implementado.",
     )
 
 
-@router.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest) -> ChatResponse:
-    answer = answer_question(request.question)
-    return ChatResponse(answer=answer)
+@router.get("/documents/{document_id}", response_model=DocumentStatus)
+def get_document(document_id: UUID) -> DocumentStatus:
+    document = document_registry.get(document_id)
+    if document is None:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    return document
+
+
+@router.post("/questions", response_model=AnswerResponse)
+async def ask_question(request: QuestionRequest) -> AnswerResponse:
+    if document_registry.get(request.document_id) is None:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    return answer_question(request.document_id, request.question)

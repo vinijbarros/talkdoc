@@ -2,6 +2,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    app_name: str = "TalkDoc API"
+    app_version: str = "0.1.0"
+    api_prefix: str = "/api"
+    log_level: str = "INFO"
     backend_host: str = "0.0.0.0"
     backend_port: int = 8000
     cors_origins: str = "http://localhost:5173"

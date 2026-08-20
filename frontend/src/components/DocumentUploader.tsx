@@ -3,7 +3,11 @@ import { ChangeEvent, useState } from "react";
 import { uploadDocument } from "../services/api";
 import { DocumentUploadResponse } from "../types/document";
 
-export function DocumentUploader() {
+type DocumentUploaderProps = {
+  onUploaded: (document: DocumentUploadResponse["document"]) => void;
+};
+
+export function DocumentUploader({ onUploaded }: DocumentUploaderProps) {
   const [result, setResult] = useState<DocumentUploadResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -14,6 +18,7 @@ export function DocumentUploader() {
     setIsLoading(true);
     const response = await uploadDocument(file);
     setResult(response);
+    onUploaded(response.document);
     setIsLoading(false);
   }
 
@@ -24,7 +29,7 @@ export function DocumentUploader() {
       {isLoading && <p>Processando PDF...</p>}
       {result && (
         <p>
-          {result.filename}: {result.characters} caracteres extraidos.
+          {result.document.filename}: status {result.document.status}.
         </p>
       )}
     </section>
