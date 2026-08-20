@@ -21,6 +21,15 @@ class DocumentStatus(BaseModel):
     error_message: str | None = None
 
 
+class DocumentChunk(BaseModel):
+    document_id: UUID
+    chunk_id: UUID
+    page_number: int
+    text: str
+    position: int
+
+
 class DocumentUploadResponse(BaseModel):
     document: DocumentStatus
+    chunks_count: int
     message: str

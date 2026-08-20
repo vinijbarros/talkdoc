@@ -7,5 +7,6 @@ export type DocumentUploadResponse = {
     updated_at: string;
     error_message: string | null;
   };
+  chunks_count: number;
   message: string;
 };

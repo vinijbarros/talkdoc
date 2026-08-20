@@ -1,15 +1,27 @@
 import fitz
-from fastapi import HTTPException, UploadFile
+from pydantic import BaseModel, Field
 
 
-async def extract_pdf_text(file: UploadFile) -> str:
-    if file.content_type != "application/pdf":
-        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+class PdfExtractionError(ValueError):
+    pass
 
-    contents = await file.read()
+
+class ExtractedPage(BaseModel):
+    page_number: int = Field(ge=1)
+    text: str
+
+
+def extract_pdf_pages(contents: bytes) -> list[ExtractedPage]:
+    pages: list[ExtractedPage] = []
 
     try:
         with fitz.open(stream=contents, filetype="pdf") as document:
-            return "\n".join(page.get_text() for page in document)
+            for index, page in enumerate(document, start=1):
+                pages.append(ExtractedPage(page_number=index, text=page.get_text().strip()))
     except Exception as exc:
-        raise HTTPException(status_code=400, detail="Could not read PDF file.") from exc
+        raise PdfExtractionError("Nao foi possivel ler o PDF enviado.") from exc
+
+    if not any(page.text for page in pages):
+        raise PdfExtractionError("PDF nao possui texto extraivel.")
+
+    return pages

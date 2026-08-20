@@ -3,7 +3,9 @@ export type ChatResponse = {
   answer: string;
   references: {
     document_id: string;
-    chunk_index: number;
+    chunk_id: string;
+    page_number: number;
+    position: number;
     text: string;
     score: number;
   }[];

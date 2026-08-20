@@ -42,7 +42,9 @@ def test_answer_response_supports_references() -> None:
         references=[
             Reference(
                 document_id=document_id,
-                chunk_index=0,
+                chunk_id=uuid4(),
+                page_number=1,
+                position=0,
                 text="Trecho recuperado.",
                 score=0.8,
             )

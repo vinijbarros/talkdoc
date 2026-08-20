@@ -10,7 +10,9 @@ class QuestionRequest(BaseModel):
 
 class Reference(BaseModel):
     document_id: UUID
-    chunk_index: int = Field(ge=0)
+    chunk_id: UUID
+    page_number: int = Field(ge=1)
+    position: int = Field(ge=0)
     text: str
     score: float = Field(ge=0.0, le=1.0)
 

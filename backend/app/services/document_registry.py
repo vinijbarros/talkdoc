@@ -1,12 +1,13 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from app.schemas.document import DocumentProcessingStatus, DocumentStatus
+from app.schemas.document import DocumentChunk, DocumentProcessingStatus, DocumentStatus
 
 
 class DocumentRegistry:
     def __init__(self) -> None:
         self._documents: dict[UUID, DocumentStatus] = {}
+        self._chunks: dict[UUID, list[DocumentChunk]] = {}
 
     def create(self, filename: str) -> DocumentStatus:
         now = datetime.now(UTC)
@@ -18,10 +19,17 @@ class DocumentRegistry:
             updated_at=now,
         )
         self._documents[document.id] = document
+        self._chunks[document.id] = []
         return document
 
     def get(self, document_id: UUID) -> DocumentStatus | None:
         return self._documents.get(document_id)
+
+    def set_chunks(self, document_id: UUID, chunks: list[DocumentChunk]) -> None:
+        self._chunks[document_id] = chunks
+
+    def get_chunks(self, document_id: UUID) -> list[DocumentChunk]:
+        return self._chunks.get(document_id, [])
 
     def update_status(
         self,
