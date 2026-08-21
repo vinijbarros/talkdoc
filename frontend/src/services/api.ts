@@ -7,7 +7,7 @@ export async function uploadDocument(file: File): Promise<DocumentUploadResponse
   const formData = new FormData();
   formData.append("file", file);
 
-  const response = await fetch(`${API_BASE_URL}/documents`, {
+  const response = await fetch(`${API_BASE_URL}/api/documents`, {
     method: "POST",
     body: formData
   });
@@ -19,13 +19,16 @@ export async function uploadDocument(file: File): Promise<DocumentUploadResponse
   return response.json();
 }
 
-export async function sendQuestion(question: string): Promise<ChatResponse> {
-  const response = await fetch(`${API_BASE_URL}/chat`, {
+export async function sendQuestion(
+  documentId: string,
+  question: string
+): Promise<ChatResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/questions`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ question })
+    body: JSON.stringify({ document_id: documentId, question })
   });
 
   if (!response.ok) {

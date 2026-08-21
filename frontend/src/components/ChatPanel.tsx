@@ -2,17 +2,21 @@ import { FormEvent, useState } from "react";
 
 import { sendQuestion } from "../services/api";
 
-export function ChatPanel() {
+type ChatPanelProps = {
+  documentId: string | null;
+};
+
+export function ChatPanel({ documentId }: ChatPanelProps) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!question.trim()) return;
+    if (!question.trim() || documentId === null) return;
 
     setIsLoading(true);
-    const response = await sendQuestion(question);
+    const response = await sendQuestion(documentId, question);
     setAnswer(response.answer);
     setIsLoading(false);
   }
@@ -27,7 +31,7 @@ export function ChatPanel() {
           placeholder="Pergunte algo sobre o PDF"
           rows={5}
         />
-        <button type="submit" disabled={isLoading}>
+        <button type="submit" disabled={isLoading || documentId === null}>
           {isLoading ? "Enviando..." : "Perguntar"}
         </button>
       </form>

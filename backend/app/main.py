@@ -1,12 +1,15 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.errors import register_exception_handlers
 from app.api.routes import router
 from app.core.config import settings
+from app.core.logging import configure_logging
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="TalkDoc API", version="0.1.0")
+    configure_logging()
+    app = FastAPI(title=settings.app_name, version=settings.app_version)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -14,7 +17,8 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.include_router(router)
+    register_exception_handlers(app)
+    app.include_router(router, prefix=settings.api_prefix)
     return app
 
 
