@@ -41,6 +41,30 @@ case "${1:-up}" in
     ensure_env_file
     docker compose run --build --rm backend pytest
     ;;
+  test-frontend)
+    ensure_env_file
+    docker compose run --build --rm frontend npm test
+    ;;
+  lint-frontend)
+    ensure_env_file
+    docker compose run --build --rm frontend npm run lint
+    ;;
+  build-frontend)
+    ensure_env_file
+    docker compose run --build --rm frontend npm run build
+    ;;
+  validate)
+    ensure_env_file
+    docker compose run --build --rm backend pytest
+    docker compose run --build --rm frontend npm run lint
+    docker compose run --build --rm frontend npm run build
+    docker compose run --build --rm frontend npm test
+    ;;
+  prod-frontend)
+    ensure_env_file
+    docker build --target production --build-arg VITE_API_BASE_URL="${VITE_API_BASE_URL:-http://localhost:8000}" -t talkdoc-frontend-prod ./frontend
+    docker run --rm -p 8080:80 talkdoc-frontend-prod
+    ;;
   logs)
     docker compose logs -f
     ;;
@@ -48,7 +72,7 @@ case "${1:-up}" in
     docker compose ps
     ;;
   *)
-    echo "Uso: ./run.sh [up|start|stop|restart|test-backend|logs|ps]"
+    echo "Uso: ./run.sh [up|start|stop|restart|test-backend|test-frontend|lint-frontend|build-frontend|validate|prod-frontend|logs|ps]"
     exit 1
     ;;
 esac

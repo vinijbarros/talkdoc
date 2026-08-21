@@ -41,7 +41,11 @@ def process_document_file(
             DocumentProcessingStatus.failed,
             error_message=str(exc),
         )
-    except (EmbeddingProviderError, EmbeddingDimensionError):
+    except (EmbeddingProviderError, EmbeddingDimensionError) as exc:
+        logger.warning(
+            "Document embedding failed",
+            extra={"document_id": str(document_id), "error_type": type(exc).__name__},
+        )
         document_registry.update_status(
             document_id,
             DocumentProcessingStatus.failed,
