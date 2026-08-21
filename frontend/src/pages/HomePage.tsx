@@ -2,22 +2,22 @@ import { useState } from "react";
 
 import { ChatPanel } from "../components/ChatPanel";
 import { DocumentUploader } from "../components/DocumentUploader";
-import { DocumentUploadResponse } from "../types/document";
 
 export function HomePage() {
-  const [document, setDocument] = useState<DocumentUploadResponse["document"] | null>(
-    null
-  );
+  const [readyDocumentId, setReadyDocumentId] = useState<string | null>(null);
 
   return (
     <main className="app-shell">
-      <header>
-        <h1>TalkDoc</h1>
-        <p>Envie um PDF e converse com seu conteudo.</p>
+      <header className="app-header">
+        <div>
+          <h1>TalkDoc</h1>
+          <p>Envie um PDF, acompanhe o processamento e converse com o conteudo.</p>
+        </div>
       </header>
+
       <div className="workspace">
-        <DocumentUploader onUploaded={setDocument} />
-        <ChatPanel documentId={document?.id ?? null} />
+        <DocumentUploader onDocumentReady={setReadyDocumentId} />
+        <ChatPanel documentId={readyDocumentId} />
       </div>
     </main>
   );

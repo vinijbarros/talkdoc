@@ -11,13 +11,22 @@ ensure_env_file() {
   fi
 }
 
+stop_running_containers() {
+  if [[ -n "$(docker compose ps -q --status running)" ]]; then
+    echo "Containers do TalkDoc em execucao encontrados. Derrubando antes de subir novamente..."
+    docker compose down
+  fi
+}
+
 case "${1:-up}" in
   up)
     ensure_env_file
+    stop_running_containers
     docker compose up --build
     ;;
   start)
     ensure_env_file
+    stop_running_containers
     docker compose up -d --build
     ;;
   stop)
@@ -39,7 +48,7 @@ case "${1:-up}" in
     docker compose ps
     ;;
   *)
-    echo "Uso: ./docker.sh [up|start|stop|restart|test-backend|logs|ps]"
+    echo "Uso: ./run.sh [up|start|stop|restart|test-backend|logs|ps]"
     exit 1
     ;;
 esac

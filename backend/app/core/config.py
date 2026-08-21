@@ -11,11 +11,12 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     max_upload_size_bytes: int = 10 * 1024 * 1024
     google_api_key: str | None = None
-    gemini_chat_model: str = "gemini-1.5-flash"
+    gemini_chat_model: str = "gemini-2.5-flash-lite"
     gemini_embedding_model: str = "gemini-embedding-2"
     embedding_dimensions: int = 768
     default_retrieval_top_k: int = 5
     source_excerpt_max_chars: int = 300
+    max_question_chars: int = 2000
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 

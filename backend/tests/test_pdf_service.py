@@ -1,11 +1,11 @@
-import fitz
+import pymupdf
 import pytest
 
 from app.services.pdf_service import PdfExtractionError, extract_pdf_pages
 
 
 def build_pdf(page_texts: list[str]) -> bytes:
-    document = fitz.open()
+    document = pymupdf.open()
     for text in page_texts:
         page = document.new_page()
         if text:

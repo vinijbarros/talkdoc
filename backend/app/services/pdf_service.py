@@ -1,4 +1,4 @@
-import fitz
+import pymupdf
 from pydantic import BaseModel, Field
 
 
@@ -15,7 +15,7 @@ def extract_pdf_pages(contents: bytes) -> list[ExtractedPage]:
     pages: list[ExtractedPage] = []
 
     try:
-        with fitz.open(stream=contents, filetype="pdf") as document:
+        with pymupdf.open(stream=contents, filetype="pdf") as document:
             for index, page in enumerate(document, start=1):
                 pages.append(ExtractedPage(page_number=index, text=page.get_text().strip()))
     except Exception as exc:

@@ -21,6 +21,9 @@ class GeminiGenerationService:
         self.client = genai.Client(api_key=settings.google_api_key)
 
     def generate_answer(self, prompt: str, system_instruction: str) -> str:
+        if not settings.google_api_key:
+            raise GenerationProviderError("Generation provider is not configured.")
+
         try:
             response = self.client.models.generate_content(
                 model=self.model,

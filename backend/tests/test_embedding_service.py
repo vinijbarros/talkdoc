@@ -30,6 +30,11 @@ def test_validate_embeddings_rejects_wrong_count() -> None:
         validate_embeddings([[1.0]], expected_count=2)
 
 
+def test_validate_embeddings_rejects_unexpected_dimensions() -> None:
+    with pytest.raises(EmbeddingDimensionError):
+        validate_embeddings([[1.0, 2.0, 3.0]], expected_count=1, expected_dimensions=2)
+
+
 def test_normalize_embeddings_rejects_zero_vector() -> None:
     with pytest.raises(EmbeddingDimensionError):
         normalize_embeddings([[0.0, 0.0]])

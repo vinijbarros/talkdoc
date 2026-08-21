@@ -35,6 +35,9 @@ class GeminiEmbeddingService:
         if not texts:
             return []
 
+        if not settings.google_api_key:
+            raise EmbeddingProviderError("Embedding provider is not configured.")
+
         try:
             result = self.client.models.embed_content(
                 model=self.model,
@@ -47,7 +50,13 @@ class GeminiEmbeddingService:
             raise EmbeddingProviderError("Embedding provider unavailable.") from exc
 
         embeddings = [embedding.values for embedding in result.embeddings]
-        return normalize_embeddings(validate_embeddings(embeddings, len(texts)))
+        return normalize_embeddings(
+            validate_embeddings(
+                embeddings,
+                expected_count=len(texts),
+                expected_dimensions=self.dimensions,
+            )
+        )
 
 
 class FakeEmbeddingService:
@@ -56,7 +65,13 @@ class FakeEmbeddingService:
 
     def embed_texts(self, texts: list[str]) -> list[list[float]]:
         embeddings = [self._embed_text(text) for text in texts]
-        return normalize_embeddings(validate_embeddings(embeddings, len(texts)))
+        return normalize_embeddings(
+            validate_embeddings(
+                embeddings,
+                expected_count=len(texts),
+                expected_dimensions=self.dimensions,
+            )
+        )
 
     def _embed_text(self, text: str) -> list[float]:
         vector = np.zeros(self.dimensions, dtype=np.float32)
@@ -70,6 +85,7 @@ class FakeEmbeddingService:
 def validate_embeddings(
     embeddings: list[list[float]],
     expected_count: int,
+    expected_dimensions: int | None = None,
 ) -> list[list[float]]:
     if len(embeddings) != expected_count:
         raise EmbeddingDimensionError("Embedding count does not match input count.")
@@ -77,13 +93,16 @@ def validate_embeddings(
     if not embeddings:
         return embeddings
 
-    expected_dimensions = len(embeddings[0])
-    if expected_dimensions == 0:
+    actual_dimensions = len(embeddings[0])
+    if actual_dimensions == 0:
         raise EmbeddingDimensionError("Embedding vector cannot be empty.")
 
     for embedding in embeddings:
-        if len(embedding) != expected_dimensions:
+        if len(embedding) != actual_dimensions:
             raise EmbeddingDimensionError("Embedding dimensions are inconsistent.")
+
+    if expected_dimensions is not None and actual_dimensions != expected_dimensions:
+        raise EmbeddingDimensionError("Embedding dimensions do not match configuration.")
 
     return embeddings
 

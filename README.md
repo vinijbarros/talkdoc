@@ -11,11 +11,11 @@ MVP para envio de PDF e conversa com seu conteudo usando RAG.
 
 ## Como executar
 
-1. Copie `.env.example` para `.env` e preencha `GOOGLE_API_KEY` quando a integracao real com Gemini for implementada.
+1. Copie `.env.example` para `.env` e preencha `GOOGLE_API_KEY`.
 2. Suba a aplicacao:
 
 ```bash
-docker compose up --build
+./run.sh up
 ```
 
 Backend: `http://localhost:8000`
@@ -62,12 +62,15 @@ O frontend esta separado por responsabilidade:
 - `types`: tipos compartilhados.
 - `hooks`: hooks de estado e comportamento.
 
+## Limitacao do MVP
+
+O backend mantem documentos, chunks e indice vetorial em memoria. Por isso, esta versao deve rodar com um unico worker/processo. Multiplos workers exigem persistencia compartilhada para documentos, status e embeddings.
+
 ## Proximas decisoes de implementacao
 
-- Estrategia de chunking do texto extraido dos PDFs.
-- Persistencia temporaria ou permanente de documentos, chunks e embeddings.
-- Implementacao de embeddings com Gemini ou fallback local.
-- Montagem do indice vetorial com NumPy e similaridade de cosseno.
-- Pipeline completo de RAG: recuperacao, prompt e geracao de resposta.
-- Politica de limites: tamanho maximo de PDF, numero de paginas e retencao de arquivos.
+- Persistencia compartilhada para documentos, chunks e embeddings.
+- Reprocessamento ou exclusao manual de documentos com falha.
+- Politica de limites adicional: numero de paginas, quantidade de chunks e retencao de status em memoria.
 - Autenticacao e isolamento de documentos por usuario.
+- Retry/backoff para falhas temporarias do provedor de IA.
+- Observabilidade mais completa sem registrar conteudo de PDFs, perguntas ou chaves.

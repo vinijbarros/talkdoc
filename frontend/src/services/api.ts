@@ -1,7 +1,16 @@
-import { ChatResponse } from "../types/chat";
-import { DocumentUploadResponse } from "../types/document";
+import { ChatHistoryMessage, ChatResponse } from "../types/chat";
+import { DocumentStatus, DocumentUploadResponse } from "../types/document";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
+
+async function parseError(response: Response, fallback: string): Promise<Error> {
+  try {
+    const payload = await response.json();
+    return new Error(payload?.error?.message ?? fallback);
+  } catch {
+    return new Error(fallback);
+  }
+}
 
 export async function uploadDocument(file: File): Promise<DocumentUploadResponse> {
   const formData = new FormData();
@@ -13,7 +22,17 @@ export async function uploadDocument(file: File): Promise<DocumentUploadResponse
   });
 
   if (!response.ok) {
-    throw new Error("Falha ao enviar documento.");
+    throw await parseError(response, "Falha ao enviar documento.");
+  }
+
+  return response.json();
+}
+
+export async function getDocumentStatus(documentId: string): Promise<DocumentStatus> {
+  const response = await fetch(`${API_BASE_URL}/api/documents/${documentId}/status`);
+
+  if (!response.ok) {
+    throw await parseError(response, "Falha ao consultar status do documento.");
   }
 
   return response.json();
@@ -21,18 +40,19 @@ export async function uploadDocument(file: File): Promise<DocumentUploadResponse
 
 export async function sendQuestion(
   documentId: string,
-  question: string
+  question: string,
+  history: ChatHistoryMessage[] = []
 ): Promise<ChatResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/questions`, {
+  const response = await fetch(`${API_BASE_URL}/api/documents/${documentId}/questions`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ document_id: documentId, question })
+    body: JSON.stringify({ question, history })
   });
 
   if (!response.ok) {
-    throw new Error("Falha ao enviar pergunta.");
+    throw await parseError(response, "Falha ao enviar pergunta.");
   }
 
   return response.json();

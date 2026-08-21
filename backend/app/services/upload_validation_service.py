@@ -30,3 +30,6 @@ def validate_pdf_upload(
         raise UploadValidationError(
             f"Arquivo PDF excede o tamanho maximo de {limit} bytes."
         )
+
+    if b"%PDF-" not in contents[:1024]:
+        raise UploadValidationError("Arquivo enviado nao parece ser um PDF valido.")
