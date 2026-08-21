@@ -31,6 +31,10 @@ class DocumentRegistry:
     def get_chunks(self, document_id: UUID) -> list[DocumentChunk]:
         return self._chunks.get(document_id, [])
 
+    def clear(self) -> None:
+        self._documents.clear()
+        self._chunks.clear()
+
     def update_status(
         self,
         document_id: UUID,

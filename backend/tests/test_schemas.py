@@ -31,7 +31,18 @@ def test_document_status_accepts_all_processing_states() -> None:
 
 def test_question_request_requires_non_empty_question() -> None:
     with pytest.raises(ValidationError):
-        QuestionRequest(document_id=uuid4(), question="")
+        QuestionRequest(question="")
+
+
+def test_question_request_rejects_blank_question() -> None:
+    with pytest.raises(ValidationError):
+        QuestionRequest(question="   ")
+
+
+def test_question_request_strips_question() -> None:
+    request = QuestionRequest(question="  Qual e o prazo?  ")
+
+    assert request.question == "Qual e o prazo?"
 
 
 def test_answer_response_supports_sources() -> None:

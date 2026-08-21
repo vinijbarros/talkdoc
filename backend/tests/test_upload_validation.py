@@ -28,3 +28,8 @@ def test_validate_pdf_upload_rejects_empty_file() -> None:
 def test_validate_pdf_upload_rejects_file_larger_than_limit() -> None:
     with pytest.raises(UploadValidationError, match="tamanho maximo"):
         validate_pdf_upload("sample.pdf", "application/pdf", b"123456", 5)
+
+
+def test_validate_pdf_upload_rejects_content_without_pdf_header() -> None:
+    with pytest.raises(UploadValidationError, match="PDF valido"):
+        validate_pdf_upload("sample.pdf", "application/pdf", b"not really a pdf", 100)

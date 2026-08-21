@@ -30,7 +30,6 @@ def register_exception_handlers(app: FastAPI) -> None:
             extra={
                 "path": request.url.path,
                 "status_code": exc.status_code,
-                "detail": exc.detail,
             },
         )
         return JSONResponse(
@@ -48,7 +47,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     ) -> JSONResponse:
         logger.warning(
             "Validation error",
-            extra={"path": request.url.path, "errors": exc.errors()},
+            extra={"path": request.url.path, "error_count": len(exc.errors())},
         )
         return JSONResponse(
             status_code=422,

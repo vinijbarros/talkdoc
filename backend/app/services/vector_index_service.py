@@ -58,5 +58,9 @@ class VectorIndex:
             for index in ranked_indexes
         ]
 
+    def clear(self) -> None:
+        self._chunks_by_document.clear()
+        self._vectors_by_document.clear()
+
 
 vector_index = VectorIndex()
