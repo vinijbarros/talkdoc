@@ -2,7 +2,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
-from app.api.dependencies import get_embedding_service, get_vector_index
+from app.api.dependencies import (
+    get_embedding_service,
+    get_generation_service,
+    get_vector_index,
+)
 from app.schemas.chat import AnswerResponse, QuestionRequest
 from app.schemas.document import (
     DocumentProcessingStatus,
@@ -16,8 +20,13 @@ from app.services.embedding_service import (
     EmbeddingProviderError,
     EmbeddingService,
 )
+from app.services.generation_service import GenerationProviderError, GenerationService
 from app.services.pdf_service import PdfExtractionError, extract_pdf_pages
-from app.services.rag_service import answer_question
+from app.services.rag_service import (
+    DocumentNotFoundError,
+    DocumentNotReadyError,
+    answer_question,
+)
 from app.services.upload_validation_service import (
     UploadValidationError,
     validate_pdf_upload,
@@ -97,20 +106,25 @@ def get_document(document_id: UUID) -> DocumentStatus:
 async def ask_question(
     request: QuestionRequest,
     embedding_service: EmbeddingService = Depends(get_embedding_service),
+    generation_service: GenerationService = Depends(get_generation_service),
     vector_index: VectorIndex = Depends(get_vector_index),
 ) -> AnswerResponse:
-    if document_registry.get(request.document_id) is None:
-        raise HTTPException(status_code=404, detail="Document not found.")
-
     try:
         return answer_question(
-            request.document_id,
-            request.question,
-            embedding_service,
-            vector_index,
+            document_id=request.document_id,
+            question=request.question,
+            history=request.history,
+            document_registry=document_registry,
+            embedding_service=embedding_service,
+            vector_index=vector_index,
+            generation_service=generation_service,
         )
-    except (EmbeddingProviderError, EmbeddingDimensionError) as exc:
+    except DocumentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except DocumentNotReadyError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except (EmbeddingProviderError, EmbeddingDimensionError, GenerationProviderError) as exc:
         raise HTTPException(
             status_code=503,
-            detail="Embedding provider unavailable. Try again later.",
+            detail="AI provider unavailable. Try again later.",
         ) from exc

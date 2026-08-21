@@ -14,7 +14,8 @@ class Settings(BaseSettings):
     gemini_chat_model: str = "gemini-1.5-flash"
     gemini_embedding_model: str = "gemini-embedding-2"
     embedding_dimensions: int = 768
-    default_retrieval_top_k: int = 4
+    default_retrieval_top_k: int = 5
+    source_excerpt_max_chars: int = 300
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 

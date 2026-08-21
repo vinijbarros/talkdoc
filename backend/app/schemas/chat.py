@@ -3,25 +3,30 @@ from uuid import UUID
 from pydantic import BaseModel, Field
 
 
+class ChatMessage(BaseModel):
+    role: str = Field(pattern="^(user|assistant)$")
+    content: str = Field(min_length=1)
+
+
 class QuestionRequest(BaseModel):
     document_id: UUID
     question: str = Field(min_length=1)
+    history: list[ChatMessage] = Field(default_factory=list)
 
 
-class Reference(BaseModel):
-    document_id: UUID
+class Source(BaseModel):
+    page: int = Field(ge=1)
+    excerpt: str
     chunk_id: UUID
-    page_number: int = Field(ge=1)
-    position: int = Field(ge=0)
-    text: str
     score: float = Field(ge=0.0, le=1.0)
 
 
 class AnswerResponse(BaseModel):
     document_id: UUID
     answer: str
-    references: list[Reference] = Field(default_factory=list)
+    sources: list[Source] = Field(default_factory=list)
 
 
+Reference = Source
 ChatRequest = QuestionRequest
 ChatResponse = AnswerResponse

@@ -2,24 +2,29 @@ import fitz
 from fastapi.testclient import TestClient
 import pytest
 
-from app.api.dependencies import get_embedding_service, get_vector_index
+from app.api.dependencies import get_embedding_service, get_generation_service, get_vector_index
 from app.main import app
 from app.services.embedding_service import (
     EmbeddingProviderError,
     EmbeddingService,
     FakeEmbeddingService,
 )
+from app.services.generation_service import FakeGenerationService, GenerationService
 from app.services.vector_index_service import VectorIndex
 
 
 def make_client(
     embedding_service: EmbeddingService | None = None,
     vector_index: VectorIndex | None = None,
+    generation_service: GenerationService | None = None,
 ) -> TestClient:
     app.dependency_overrides[get_embedding_service] = lambda: (
         embedding_service or FakeEmbeddingService()
     )
     app.dependency_overrides[get_vector_index] = lambda: vector_index or VectorIndex()
+    app.dependency_overrides[get_generation_service] = lambda: (
+        generation_service or FakeGenerationService()
+    )
     return TestClient(app)
 
 
@@ -124,6 +129,6 @@ def test_question_endpoint_returns_retrieved_references() -> None:
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["references"][0]["page_number"] == 2
-    assert payload["references"][0]["chunk_id"]
-    assert "contrato aluguel" in payload["references"][0]["text"]
+    assert payload["sources"][0]["page"] == 2
+    assert payload["sources"][0]["chunk_id"]
+    assert "contrato aluguel" in payload["sources"][0]["excerpt"]
